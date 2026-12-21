@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title desc">
+  <title id="title">Дорожный знак 2.4 «Уступите дорогу»</title>
+  <desc id="desc">Белый треугольник со срезом сверху и красной контурной линией.</desc>
+  <path d="M16 20h88l-44 52Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M16 20h88l-44 52Z" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+</svg>

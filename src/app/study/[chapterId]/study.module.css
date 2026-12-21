@@ -1,0 +1,117 @@
+.back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.header {
+  margin-bottom: 1rem;
+}
+
+.header h1 {
+  margin: 0.4rem 0 0.35rem;
+}
+
+.material {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.materialCard {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.block {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.block:first-of-type {
+  border-top: 0;
+}
+
+.block h3 {
+  margin: 0 0 0.5rem;
+}
+
+.block p:last-child {
+  margin-bottom: 0;
+}
+
+.block ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.block li + li {
+  margin-top: 0.3rem;
+}
+
+.block table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.92rem;
+}
+
+.block th,
+.block td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.block th {
+  background: var(--surface-2);
+}
+
+.figure {
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.figure img {
+  max-width: min(100%, 420px);
+  margin-inline: auto;
+}
+
+.figure figcaption {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 650;
+}
+
+.example,
+.check,
+.selfExplanation {
+  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 9px 9px 0;
+}
+
+.check {
+  border-left-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.selfExplanation {
+  border-left-color: var(--success);
+  background: var(--success-soft);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}

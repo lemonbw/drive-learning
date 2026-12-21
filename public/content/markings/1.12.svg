@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-labelledby="title desc">
+  <title id="title">Схема: стоп-линия 1.12</title>
+  <desc id="desc">Толстая белая стоп-линия поперёк проезжей части; остановка производится перед ней.</desc>
+  <rect width="240" height="120" fill="#d9d9d9"/>
+  <rect x="0" y="30" width="240" height="60" fill="#6f6f6f"/>
+  <rect x="20" y="66" width="200" height="16" fill="#fff"/>
+  <text x="12" y="22" fill="#111" font-family="Arial, sans-serif" font-size="13">Стоп-линия 1.12</text>
+</svg>

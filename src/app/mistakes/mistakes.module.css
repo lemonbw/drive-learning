@@ -1,0 +1,27 @@
+.page {
+  width: min(1120px, 100% - 2rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.5rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.item h3 {
+  margin: 0.35rem 0 0;
+}
+
+@media (max-width: 760px) {
+  .page {
+    width: calc(100% - 1.25rem);
+  }
+}

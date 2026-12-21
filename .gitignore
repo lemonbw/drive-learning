@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+playwright-report/
+test-results/
+.next-open-graph/
+*.log
+.env*
+!.env.example

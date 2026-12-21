@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-labelledby="title desc">
+  <title id="title">Схема: жёлтая линия 1.4</title>
+  <desc id="desc">У края проезжей части расположена жёлтая сплошная линия, обозначающая места, где запрещена остановка.</desc>
+  <rect width="240" height="120" fill="#d9d9d9"/>
+  <rect x="0" y="30" width="240" height="60" fill="#6f6f6f"/>
+  <rect x="0" y="78" width="240" height="8" fill="#ffcc00"/>
+  <text x="12" y="22" fill="#111" font-family="Arial, sans-serif" font-size="13">Жёлтая линия 1.4</text>
+</svg>

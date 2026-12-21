@@ -1,0 +1,42 @@
+.page {
+  width: min(1120px, 100% - 2rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.5rem;
+}
+
+.dueList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dueList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dueList li:last-child {
+  border-bottom: 0;
+}
+
+.dueList strong {
+  display: block;
+}
+
+.link {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .page {
+    width: calc(100% - 1.25rem);
+  }
+}

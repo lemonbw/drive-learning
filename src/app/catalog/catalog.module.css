@@ -1,0 +1,103 @@
+.page {
+  width: min(1120px, 100% - 2rem);
+  margin-inline: auto;
+  padding-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.controls {
+  display: grid;
+  gap: 0.6rem;
+  min-width: min(100%, 360px);
+}
+
+.controls input {
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+
+.controls input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.sectionList {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.section > h2 {
+  margin-bottom: 0.15rem;
+}
+
+.chapterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.chapterCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.chapterCard h3 {
+  margin: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.linkButton,
+.linkButtonSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+  border-radius: 9px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.linkButton {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.linkButtonSecondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.linkButton:hover,
+.linkButtonSecondary:hover {
+  text-decoration: none;
+  filter: brightness(0.96);
+}
+
+@media (max-width: 760px) {
+  .page {
+    width: calc(100% - 1.25rem);
+  }
+}

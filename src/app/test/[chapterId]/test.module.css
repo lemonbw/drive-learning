@@ -1,0 +1,55 @@
+.testCard {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.testCard h1 {
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+}
+
+.figure {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.figure img {
+  max-width: min(100%, 420px);
+  margin-inline: auto;
+}
+
+.feedback {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.feedback p {
+  margin: 0;
+}
+
+.resultScore {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.review {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.resultItem {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.resultItem h3 {
+  margin: 0;
+}
