@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Пешеход на нерегулируемом переходе</title>
+  <desc id="desc">Автомобиль приближается к зебре. Пешеход уже пересекает проезжую часть.</desc>
+  <rect width="640" height="420" rx="24" fill="#e9f1e9"/>
+  <rect x="0" y="100" width="640" height="220" fill="#69747c"/>
+  <path d="M0 210h640" stroke="#fff" stroke-width="4" stroke-dasharray="18 16" opacity=".75"/>
+  <g fill="#fff"><path d="M375 120h30v180h-30zM425 120h30v180h-30zM475 120h30v180h-30zM525 120h30v180h-30z"/></g>
+  <g transform="translate(155 188)"><rect width="90" height="48" rx="16" fill="#d84a42" stroke="#fff" stroke-width="3"/><rect x="17" y="7" width="53" height="34" rx="9" fill="#f7c7ba"/><text x="44" y="30" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#681b1b">Вы</text></g>
+  <g transform="translate(447 160)" fill="#f3bb35" stroke="#17212b" stroke-width="4" stroke-linecap="round"><circle cx="15" cy="12" r="11"/><path d="M15 25v45m0-31-22 19m22-19 20 13m-20 18-16 31m16-31 20 31" fill="none"/></g>
+  <path d="M250 210h85" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="m325 198 18 12-18 12" fill="#fff"/>
+  <rect x="24" y="20" width="228" height="42" rx="12" fill="#fff" opacity=".94"/><text x="38" y="47" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#17212b">Нерегулируемый переход</text>
+</svg>

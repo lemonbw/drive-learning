@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useProgress } from "@/app/providers";
 import { course } from "@/content/course";
+import { useNow } from "@/shared/lib/useNow";
 import {
   calculateCourseProgress,
   calculateQuestionStats,
@@ -19,26 +20,30 @@ import styles from "./statistics.module.css";
 
 export default function StatisticsPage() {
   const { state, hydrated } = useProgress();
+  const now = useNow();
 
   const data = useMemo(() => {
     if (!state) return null;
     const summary = calculateCourseProgress(course, state);
-    const stats = calculateQuestionStats(state);
+    const stats = calculateQuestionStats(state, course);
     const weak = getWeakChapters(course, state);
     const questionsById = new Map(
       course.chapters.flatMap((chapter) => chapter.questions.map((question) => [question.id, question] as const)),
     );
     const chapterRows = course.chapters.map((chapter) => {
-      const progress = Object.values(state.questionProgress).filter((item) => item.chapterId === chapter.id);
+      const chapterQuestionIds = new Set(chapter.questions.map((question) => question.id));
+      const progress = Object.values(state.questionProgress).filter(
+        (item) => item.chapterId === chapter.id && chapterQuestionIds.has(item.questionId),
+      );
       const answered = progress.filter((item) => item.answerCount > 0);
-      const correct = progress.reduce((sum, item) => sum + item.correctCount, 0);
-      const total = progress.reduce((sum, item) => sum + item.answerCount, 0);
+      const correct = answered.reduce((sum, item) => sum + item.correctCount, 0);
+      const attempts = answered.reduce((sum, item) => sum + item.answerCount, 0);
       return {
         chapter,
         answered: answered.length,
         correct,
-        total,
-        accuracy: total > 0 ? Math.round((correct / total) * 100) : 0,
+        total: chapter.questions.length,
+        accuracy: attempts > 0 ? Math.round((correct / attempts) * 100) : 0,
         lapses: progress.reduce((sum, item) => sum + item.lapses, 0),
         chapterProgress: summary.chapters.find((item) => item.chapter.id === chapter.id),
       };
@@ -53,8 +58,8 @@ export default function StatisticsPage() {
       .filter((attempt) => Boolean(attempt.finishedAt))
       .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
 
-    return { summary, stats, weak, chapterRows, weakQuestions, exams };
-  }, [state]);
+    return { summary, stats, weak, chapterRows, weakQuestions, exams, dueReview: summary.dueReview };
+  }, [state, now]);
 
   if (!hydrated || !state || !data) return <Spinner label="Загрузка статистики..." />;
 
@@ -66,6 +71,9 @@ export default function StatisticsPage() {
         <p className="muted">
           Все данные хранятся локально в IndexedDB. Список ответов ограничен 3000 записями; хронология может
           сжиматься, но прогресс по вопросам сохраняется.
+        </p>
+        <p className="muted small">
+          Прогресс главы складывается поровну из изучения материала и достижения проходного балла в тесте.
         </p>
       </header>
 
@@ -81,13 +89,11 @@ export default function StatisticsPage() {
               </dd>
             </div>
             <div>
-              <dt>Материал прочитан</dt>
-              <dd>
-                {data.summary.materialBlocksRead}/{data.summary.materialBlocksTotal}
-              </dd>
+              <dt>Материал изучен</dt>
+              <dd>{data.summary.materialChaptersRead}/{data.summary.materialChaptersTotal} глав</dd>
             </div>
             <div>
-              <dt>Вопросов ответено</dt>
+              <dt>Вопросы с ответом</dt>
               <dd>{data.stats.answered}/{data.summary.questionsTotal}</dd>
             </div>
             <div>
@@ -100,7 +106,7 @@ export default function StatisticsPage() {
             </div>
             <div>
               <dt>К повторению</dt>
-              <dd>{data.summary.dueReview}</dd>
+              <dd>{data.dueReview}</dd>
             </div>
           </dl>
         </Card>
@@ -142,7 +148,7 @@ export default function StatisticsPage() {
               <tr>
                 <th>Глава</th>
                 <th>Прогресс</th>
-                <th>Ответов</th>
+                <th>Вопросы с ответом</th>
                 <th>Точность</th>
                 <th>Сбои</th>
               </tr>

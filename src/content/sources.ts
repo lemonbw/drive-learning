@@ -27,6 +27,7 @@ function pdp(
     url: PDP_URL,
     retrievedAt: "2026-12-21",
     checkedAt: "2026-12-21",
+    editionDate: "2026-07-12",
     status,
     note: note ?? "Текст получен из официального интерфейса ИПС «Әділет» (legacy); сноски о вступлении изменений сверены по полученному тексту.",
     version: "2026.12.1",
@@ -43,6 +44,7 @@ function technical(item: string, note?: string): SourceRef {
     url: PDP_URL,
     retrievedAt: "2026-12-21",
     checkedAt: "2026-12-21",
+    editionDate: "2026-07-12",
     status: "verified",
     note: note ?? "Перечень неисправностей и условий, при которых запрещается эксплуатация транспортных средств.",
     version: "2026.12.1",
@@ -59,6 +61,7 @@ function sign(code: string, title: string, note?: string): SourceRef {
     url: PDP_URL,
     retrievedAt: "2026-12-21",
     checkedAt: "2026-12-21",
+    editionDate: "2026-07-12",
     status: "verified",
     note: note ?? "Нумерация и наименование согласно приложению 1 к ПДД и СТ РК 1125. Иллюстрация — упрощённая схема, требует визуальной сверки со стандартом перед публичным релизом.",
     version: "2026.12.1",
@@ -75,6 +78,7 @@ function marking(code: string, title: string, note?: string): SourceRef {
     url: PDP_URL,
     retrievedAt: "2026-12-21",
     checkedAt: "2026-12-21",
+    editionDate: "2026-07-12",
     status: "verified",
     note: note ?? "Нумерация и наименование согласно приложению 2 к ПДД и СТ РК 1124. Схема учебная, не заменяет технические требования стандарта.",
     version: "2026.12.1",
@@ -185,7 +189,38 @@ const rawSources: SourceRef[] = [
 ];
 
 export const sources: SourceRef[] = Array.from(
-  new Map(rawSources.map((source) => [source.id, source])).values(),
+  new Map([
+    ...rawSources.map((source) => [source.id, source] as const),
+    ["src-862-app3-16", {
+      id: "src-862-app3-16",
+      document: "Правила приема экзаменов и выдачи водительских удостоверений",
+      documentNumber: "Приказ МВД РК от 02.12.2014 № 862",
+      article: "Приложение 3",
+      paragraph: "п. 16",
+      url: "https://adilet.zan.kz/rus/docs/V14C0010056",
+      retrievedAt: "2026-12-21",
+      checkedAt: "2026-12-21",
+      status: "verified",
+      note: "Официальная редакция ИПС «Әділет»; требования к теоретическому экзамену.",
+      version: "2026.12.1",
+    } satisfies SourceRef],
+    ...[17, 20, 23].map((paragraph) => {
+      const source: SourceRef = {
+        id: `src-862-app3-${paragraph}`,
+        document: "Правила приема экзаменов и выдачи водительских удостоверений",
+        documentNumber: "Приказ МВД РК от 02.12.2014 № 862",
+        article: "Приложение 3",
+        paragraph: `п. ${paragraph}`,
+        url: "https://adilet.zan.kz/rus/docs/V14C0010056",
+        retrievedAt: "2026-12-21",
+        checkedAt: "2026-12-21",
+        status: "verified",
+        note: "Официальная редакция ИПС «Әділет»; требования к теоретическому экзамену.",
+        version: "2026.12.1",
+      };
+      return [source.id, source] as const;
+    }),
+  ]).values(),
 );
 
 export function getSource(id: string): SourceRef | undefined {

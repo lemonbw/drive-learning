@@ -5,6 +5,8 @@ import { useProgress } from "@/app/providers";
 import { course } from "@/content/course";
 import { calculateCourseProgress, getRecommendedNext, getWeakChapters, latestExam } from "@/domain/progress";
 import { examConfig } from "@/shared/config/app";
+import { CONTENT_CHECKED_AT, PDP_EDITION_DATE } from "@/shared/config/content";
+import { useNow } from "@/shared/lib/useNow";
 import { LinkButton } from "@/shared/ui/Button";
 import { Badge } from "@/shared/ui/Badge";
 import { Card } from "@/shared/ui/Card";
@@ -15,6 +17,7 @@ import styles from "./page.module.css";
 
 export default function HomePage() {
   const { state, hydrated } = useProgress();
+  const now = useNow();
 
   if (!hydrated || !state) return <Spinner label="Загрузка прогресса..." />;
 
@@ -23,6 +26,12 @@ export default function HomePage() {
   const weak = getWeakChapters(course, state).filter((item) => item.score < 100);
   const lastExam = latestExam(state);
   const percent = Math.round((summary.completedChapters / summary.totalChapters) * 100);
+  const courseQuestionIds = new Set(course.chapters.flatMap((chapter) => chapter.questions.map((question) => question.id)));
+  const dueReview = new Set(
+    Object.values(state.questionProgress)
+      .filter((progress) => courseQuestionIds.has(progress.questionId) && progress.nextReviewAt && new Date(progress.nextReviewAt).getTime() <= now)
+      .map((progress) => progress.questionId),
+  ).size;
 
   return (
     <div className={styles.page}>
@@ -56,28 +65,30 @@ export default function HomePage() {
           <ProgressBar value={percent} max={100} label="Доля завершённых глав" showLabel />
           <dl className={styles.stats}>
             <div>
-              <dt>Материал прочитан</dt>
-              <dd>
-                {summary.materialBlocksRead}/{summary.materialBlocksTotal}
-              </dd>
+              <dt>Материал изучен</dt>
+              <dd>{summary.materialChaptersRead}/{summary.materialChaptersTotal} глав</dd>
             </div>
             <div>
-              <dt>Вопросов ответено</dt>
+                <dt>Вопросы с ответом</dt>
               <dd>
                 {summary.questionsAnswered}/{summary.questionsTotal}
               </dd>
             </div>
             <div>
               <dt>К повторению</dt>
-              <dd>{summary.dueReview}</dd>
+              <dd>{dueReview}</dd>
             </div>
             <div>
-              <dt>Проходной экзамен</dt>
-              <dd>{examConfig.passingScore}/{examConfig.questionCount}</dd>
+              <dt>Последний экзамен</dt>
+              <dd>
+                {lastExam
+                  ? `${lastExam.score}/${lastExam.totalQuestions} · ${lastExam.passed ? "сдан" : "не сдан"}`
+                  : "Ещё не сдавали"}
+              </dd>
             </div>
           </dl>
           <Notice tone="success" title="Контент">
-            {summary.questionsTotal} вопросов, {summary.totalChapters} глав, версия {course.contentVersion}. Экзамен
+            {summary.questionsTotal} вопросов, {summary.totalChapters} глав, версия {course.contentVersion}. Сводная редакция ПДД от {new Date(`${PDP_EDITION_DATE}T00:00:00`).toLocaleDateString("ru-RU")} (проверено {new Date(`${CONTENT_CHECKED_AT}T00:00:00`).toLocaleDateString("ru-RU")}). Экзамен
             требует минимум {examConfig.questionCount} проверенных вопросов.
           </Notice>
         </Card>
@@ -145,18 +156,6 @@ export default function HomePage() {
             </p>
           )}
           <div className="divider" />
-          <h3>Быстрые действия</h3>
-          <div className="row">
-            <LinkButton href="/mistakes" variant="secondary" size="sm">
-              Мои ошибки
-            </LinkButton>
-            <LinkButton href="/catalog" variant="ghost" size="sm">
-              Каталог глав
-            </LinkButton>
-            <LinkButton href="/statistics" variant="ghost" size="sm">
-              Статистика
-            </LinkButton>
-          </div>
         </Card>
       </section>
 

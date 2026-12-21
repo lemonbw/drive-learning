@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -27,7 +28,7 @@ interface ProgressContextValue {
     mode: "study" | "chapter-test" | "review",
     confidence?: 0 | 1 | 2 | 3,
   ) => { correct: boolean; selectedOptionIds: string[] } | null;
-  markBlocksRead: (chapterId: string, blockIds: string[]) => void;
+  markMaterialRead: (chapterId: string) => void;
   finishChapterTest: (
     chapterId: string,
     attemptId: string,
@@ -35,6 +36,7 @@ interface ProgressContextValue {
     total: number,
     passed: boolean,
   ) => void;
+  clearChapterProgress: (chapterId: string) => void;
   saveExamAttempt: (attempt: ExamAttempt) => void;
   saveExamInProgress: (attempt: ExamAttempt) => void;
   clearExamInProgress: () => void;
@@ -51,6 +53,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const stateRef = useRef<AppState | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
     useEffect(() => {
     let active = true;
@@ -129,28 +136,29 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [state, commit],
   );
 
-  const markBlocksRead = useCallback(
-    (chapterId: string, blockIds: string[]) => {
-      if (!state) return;
-      const existing = state.chapterProgress[chapterId]?.readBlockIds ?? [];
-      const merged = [...new Set([...existing, ...blockIds])];
-      const previous = state.chapterProgress[chapterId];
+  const markMaterialRead = useCallback(
+    (chapterId: string) => {
+      const prev = stateRef.current;
+      if (!prev) return;
+      const previous = prev.chapterProgress[chapterId];
+      if (previous?.materialRead) return;
       const next: AppState = {
-        ...state,
+        ...prev,
         chapterProgress: {
-          ...state.chapterProgress,
+          ...prev.chapterProgress,
           [chapterId]: {
             chapterId,
-            readBlockIds: merged,
+            materialRead: true,
+            readBlockIds: previous?.readBlockIds ?? [],
             lastOpenedAt: new Date().toISOString(),
             test: previous?.test,
-            completedAt: previous?.completedAt,
+            completedAt: previous?.test?.passed ? new Date().toISOString() : previous?.completedAt,
           },
         },
       };
       void commit(next);
     },
-    [state, commit],
+    [commit],
   );
 
   const finishChapterTest = useCallback(
@@ -161,14 +169,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       total: number,
       passed: boolean,
     ) => {
-      if (!state) return;
-      const previous = state.chapterProgress[chapterId];
+      const prev = stateRef.current;
+      if (!prev) return;
+      const previous = prev.chapterProgress[chapterId];
       const next: AppState = {
-        ...state,
+        ...prev,
         chapterProgress: {
-          ...state.chapterProgress,
+          ...prev.chapterProgress,
           [chapterId]: {
             chapterId,
+            materialRead: previous?.materialRead ?? false,
             readBlockIds: previous?.readBlockIds ?? [],
             lastOpenedAt: previous?.lastOpenedAt,
             test: {
@@ -178,13 +188,37 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
               passed,
               completedAt: new Date().toISOString(),
             },
-            completedAt: passed ? new Date().toISOString() : previous?.completedAt,
+            completedAt: passed && previous?.materialRead
+              ? new Date().toISOString()
+              : previous?.completedAt,
           },
         },
       };
       void commit(next);
     },
-    [state, commit],
+    [commit],
+  );
+
+  const clearChapterProgress = useCallback(
+    (chapterId: string) => {
+      const prev = stateRef.current;
+      if (!prev) return;
+      const { [chapterId]: _removed, ...rest } = prev.chapterProgress;
+      const chapterQuestions = course.chapters.find((c) => c.id === chapterId)?.questions.map(
+        (q) => q.id,
+      ) ?? [];
+      const nextQuestionProgress = { ...prev.questionProgress };
+      chapterQuestions.forEach((qid) => {
+        delete nextQuestionProgress[qid];
+      });
+      const next: AppState = {
+        ...prev,
+        chapterProgress: rest,
+        questionProgress: nextQuestionProgress,
+      };
+      void commit(next);
+    },
+    [commit],
   );
 
   const saveExamAttempt = useCallback(
@@ -272,8 +306,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       hydrated,
       error,
       answerQuestion,
-      markBlocksRead,
+      markMaterialRead,
       finishChapterTest,
+      clearChapterProgress,
       saveExamAttempt,
       saveExamInProgress,
       clearExamInProgress,
@@ -288,8 +323,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       hydrated,
       error,
       answerQuestion,
-      markBlocksRead,
+      markMaterialRead,
       finishChapterTest,
+      clearChapterProgress,
       saveExamAttempt,
       saveExamInProgress,
       clearExamInProgress,

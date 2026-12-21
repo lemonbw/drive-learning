@@ -5,17 +5,19 @@ export interface ChapterProgressInfo {
   chapter: Chapter;
   progress: ChapterProgress | undefined;
   percent: number;
+  materialRead: boolean;
   completed: boolean;
   testScore?: number;
   testTotal?: number;
+  testPercent: number;
 }
 
 export interface CourseProgressSummary {
   totalChapters: number;
   completedChapters: number;
   chapters: ChapterProgressInfo[];
-  materialBlocksTotal: number;
-  materialBlocksRead: number;
+  materialChaptersTotal: number;
+  materialChaptersRead: number;
   questionsTotal: number;
   questionsAnswered: number;
   questionsCorrect: number;
@@ -30,24 +32,29 @@ export function getChapterProgress(
   const allBlockIds = new Set(
     chapter.materials.flatMap((material) => material.blocks.map((block) => block.id)),
   );
-  const readBlockIds = new Set(progress?.readBlockIds ?? []);
-  const readCount = [...readBlockIds].filter((id) => allBlockIds.has(id)).length;
-  const readRatio = allBlockIds.size === 0 ? 0 : readCount / allBlockIds.size;
+  const legacyBlocks = new Set(progress?.readBlockIds ?? []);
+  const legacyMaterialComplete = allBlockIds.size > 0 && [...allBlockIds].every((id) => legacyBlocks.has(id));
+  const materialRead = Boolean(progress?.materialRead || legacyMaterialComplete);
+  const readRatio = materialRead ? 1 : 0;
 
-  const testRatio =
-    progress?.test && progress.test.total > 0 ? progress.test.score / progress.test.total : 0;
-  const percent = Math.round(
-    (readRatio * 0.4 + testRatio * 0.6) * 100,
-  );
-  const completed = Boolean(progress?.test?.passed);
+  const testRatio = progress?.test && chapter.test.passingScore > 0
+    ? Math.min(1, Math.max(0, progress.test.score / chapter.test.passingScore))
+    : 0;
+  const testPercent = progress?.test && progress.test.total > 0
+    ? Math.min(100, Math.max(0, Math.round((progress.test.score / progress.test.total) * 100)))
+    : 0;
+  const percent = Math.round(((readRatio + testRatio) / 2) * 100);
+  const completed = materialRead && Boolean(progress?.test?.passed);
 
   return {
     chapter,
     progress,
     percent: Math.min(100, percent),
+    materialRead,
     completed,
     testScore: progress?.test?.score,
     testTotal: progress?.test?.total,
+    testPercent,
   };
 }
 
@@ -56,35 +63,23 @@ export function calculateCourseProgress(
   state: AppState,
 ): CourseProgressSummary {
   const chapters = course.chapters.map((chapter) => getChapterProgress(chapter, state));
-  const totalBlocks = course.chapters.reduce(
-    (sum, chapter) =>
-      sum + chapter.materials.reduce((blockSum, material) => blockSum + material.blocks.length, 0),
-    0,
-  );
-  const readBlocks = new Set(
-    course.chapters.flatMap((chapter) => state.chapterProgress[chapter.id]?.readBlockIds ?? []),
-  );
-  const readTotal = course.chapters.reduce(
-    (sum, chapter) =>
-      sum + chapter.materials.reduce((blockSum, material) => blockSum + material.blocks.length, 0),
-    0,
-  );
+  const courseQuestionIds = new Set(course.chapters.flatMap((chapter) => chapter.questions.map((question) => question.id)));
 
   const answeredIds = new Set([
-    ...state.answerHistory.map((answer) => answer.questionId),
+    ...state.answerHistory.filter((answer) => courseQuestionIds.has(answer.questionId)).map((answer) => answer.questionId),
     ...Object.values(state.questionProgress)
-      .filter((progress) => progress.answerCount > 0)
+      .filter((progress) => progress.answerCount > 0 && courseQuestionIds.has(progress.questionId))
       .map((progress) => progress.questionId),
   ]);
   const correctIds = new Set([
-    ...state.answerHistory.filter((answer) => answer.correct).map((answer) => answer.questionId),
+    ...state.answerHistory.filter((answer) => answer.correct && courseQuestionIds.has(answer.questionId)).map((answer) => answer.questionId),
     ...Object.values(state.questionProgress)
-      .filter((progress) => progress.correctCount > 0)
+      .filter((progress) => progress.correctCount > 0 && courseQuestionIds.has(progress.questionId))
       .map((progress) => progress.questionId),
   ]);
   const dueReview = new Set(
     Object.values(state.questionProgress)
-      .filter((progress) => progress.nextReviewAt && new Date(progress.nextReviewAt).getTime() <= Date.now())
+      .filter((progress) => courseQuestionIds.has(progress.questionId) && progress.nextReviewAt && new Date(progress.nextReviewAt).getTime() <= Date.now())
       .map((progress) => progress.questionId),
   ).size;
 
@@ -92,8 +87,8 @@ export function calculateCourseProgress(
     totalChapters: course.chapters.length,
     completedChapters: chapters.filter((chapter) => chapter.completed).length,
     chapters,
-    materialBlocksTotal: totalBlocks,
-    materialBlocksRead: Math.min(readTotal, readBlocks.size),
+    materialChaptersTotal: course.chapters.length,
+    materialChaptersRead: chapters.filter((chapter) => chapter.materialRead).length,
     questionsTotal: course.chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0),
     questionsAnswered: answeredIds.size,
     questionsCorrect: correctIds.size,
@@ -101,8 +96,13 @@ export function calculateCourseProgress(
   };
 }
 
-export function calculateQuestionStats(state: AppState) {
-  const progress = Object.values(state.questionProgress);
+export function calculateQuestionStats(state: AppState, course?: Course) {
+  const knownQuestionIds = course
+    ? new Set(course.chapters.flatMap((chapter) => chapter.questions.map((question) => question.id)))
+    : undefined;
+  const progress = Object.values(state.questionProgress).filter(
+    (item) => !knownQuestionIds || knownQuestionIds.has(item.questionId),
+  );
   const answered = progress.filter((item) => item.answerCount > 0);
   const correct = answered.filter((item) => item.correctCount > 0);
   const learning = answered.filter((item) => item.mastery < 50 || item.lapses > 0);
@@ -123,15 +123,16 @@ export function calculateQuestionStats(state: AppState) {
 
 export function getWeakChapters(course: Course, state: AppState): Array<{ chapter: Chapter; score: number }> {
   const rows = course.chapters.map((chapter) => {
+    const knownQuestionIds = new Set(chapter.questions.map((question) => question.id));
     const progress = Object.values(state.questionProgress).filter(
-      (item) => item.chapterId === chapter.id && item.answerCount > 0,
+      (item) => item.chapterId === chapter.id && knownQuestionIds.has(item.questionId) && item.answerCount > 0,
     );
     if (progress.length === 0) return { chapter, score: 0 };
     const accuracy =
       progress.reduce((sum, item) => sum + item.correctCount, 0) /
       progress.reduce((sum, item) => sum + item.answerCount, 0);
     const penalty = progress.reduce((sum, item) => sum + Math.min(item.lapses, 5) * 4, 0);
-    return { chapter, score: Math.round((accuracy * 100 - penalty)) };
+    return { chapter, score: Math.max(0, Math.round((accuracy * 100 - penalty))) };
   });
   return rows.sort((a, b) => a.score - b.score).slice(0, 3);
 }
@@ -140,12 +141,13 @@ export function getRecommendedNext(
   course: Course,
   state: AppState,
 ): { chapter: Chapter; reason: string } | null {
+  const knownQuestionIds = new Set(course.chapters.flatMap((chapter) => chapter.questions.map((question) => question.id)));
   const due = Object.values(state.questionProgress).filter(
-    (item) => item.nextReviewAt && new Date(item.nextReviewAt).getTime() <= Date.now(),
+    (item) => knownQuestionIds.has(item.questionId) && item.nextReviewAt && new Date(item.nextReviewAt).getTime() <= Date.now(),
   ).length;
   const weak = getWeakChapters(course, state)[0];
   const incomplete = course.chapters
-    .filter((chapter) => !state.chapterProgress[chapter.id]?.test?.passed)
+    .filter((chapter) => !getChapterProgress(chapter, state).completed)
     .sort((a, b) => a.order - b.order)[0];
 
   if (incomplete && (!weak || weak.score >= 50)) {

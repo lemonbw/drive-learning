@@ -64,6 +64,7 @@ function isQuestionProgress(value: unknown): value is QuestionProgress {
 function isChapterProgress(value: unknown): value is ChapterProgress {
   if (!isRecord(value)) return false;
   return typeof value.chapterId === "string" &&
+    (value.materialRead === undefined || typeof value.materialRead === "boolean") &&
     isStringArray(value.readBlockIds) &&
     (value.lastOpenedAt === undefined || typeof value.lastOpenedAt === "string") &&
     (value.completedAt === undefined || typeof value.completedAt === "string") &&

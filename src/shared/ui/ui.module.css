@@ -58,6 +58,11 @@
   background: var(--surface-2);
 }
 
+.progressWrap {
+  display: grid;
+  gap: 0.35rem;
+}
+
 .progress > span:first-child {
   display: block;
   height: 100%;
@@ -67,15 +72,10 @@
 }
 
 .progressLabel {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--text);
-  text-shadow: 0 0 3px var(--surface);
+  justify-self: end;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .badge {

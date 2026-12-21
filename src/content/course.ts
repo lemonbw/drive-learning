@@ -2,9 +2,29 @@ import type { Course } from "@/entities/models";
 import { coreChapters } from "./chapters-core";
 import { roadChapters } from "./chapters-road";
 import { specialChapters } from "./chapters-special";
+import { expandedMaterials, scenarioQuestions } from "./expansion";
 import { CONTENT_VERSION } from "@/shared/config/content";
 
-const chapters = [...coreChapters, ...roadChapters, ...specialChapters];
+const baseChapters = [...coreChapters, ...roadChapters, ...specialChapters];
+const chapters = baseChapters.map((chapter) => {
+  const addedQuestions = scenarioQuestions.filter((item) => item.chapterId === chapter.id);
+  const addedMaterials = expandedMaterials.filter((item) => item.chapterId === chapter.id);
+  if (addedQuestions.length === 0 && addedMaterials.length === 0) return chapter;
+
+  const oldTestCount = chapter.test.questionIds.length;
+  const newTestCount = oldTestCount + addedQuestions.length;
+  const passingRatio = oldTestCount > 0 ? chapter.test.passingScore / oldTestCount : 0;
+  return {
+    ...chapter,
+    materials: [...chapter.materials, ...addedMaterials],
+    questions: [...chapter.questions, ...addedQuestions],
+    test: {
+      ...chapter.test,
+      questionIds: [...chapter.test.questionIds, ...addedQuestions.map((item) => item.id)],
+      passingScore: Math.min(newTestCount, Math.ceil(passingRatio * newTestCount)),
+    },
+  };
+});
 
 const sections = [
   {

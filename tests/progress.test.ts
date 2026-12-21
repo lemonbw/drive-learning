@@ -5,6 +5,7 @@ import type { QuestionProgress } from "@/entities/progress";
 import {
   calculateCourseProgress,
   calculateQuestionStats,
+  getChapterProgress,
   getMistakeQuestions,
   getRecommendedNext,
   getWeakChapters,
@@ -34,11 +35,53 @@ function questionProgress(overrides: Partial<QuestionProgress> = {}): QuestionPr
 }
 
 describe("course progress", () => {
-  it("calculates blocks, tests, and completion", () => {
+  it("weights completed material and test result equally", () => {
+    const state = createEmptyState(course.contentVersion);
+    const evenTest = { ...chapter, test: { ...chapter.test, passingScore: 4 } };
+    state.chapterProgress[chapter.id] = {
+      chapterId: chapter.id,
+      materialRead: true,
+      readBlockIds: [],
+    };
+    expect(getChapterProgress(evenTest, state).percent).toBe(50);
+
+    state.chapterProgress[chapter.id]!.test = {
+      attemptId: "attempt",
+      score: 2,
+      total: 4,
+      passed: false,
+      completedAt: new Date().toISOString(),
+    };
+    expect(getChapterProgress(evenTest, state).percent).toBe(75);
+    state.chapterProgress[chapter.id]!.test!.score = 4;
+    expect(getChapterProgress(evenTest, state).percent).toBe(100);
+  });
+
+  it("marks a chapter complete only after material and the test are complete", () => {
     const state = createEmptyState(course.contentVersion);
     state.chapterProgress[chapter.id] = {
       chapterId: chapter.id,
-      readBlockIds: chapter.materials.flatMap((material) => material.blocks.map((block) => block.id)),
+      readBlockIds: [],
+      test: {
+        attemptId: "attempt",
+        score: chapter.test.questionIds.length,
+        total: chapter.test.questionIds.length,
+        passed: true,
+        completedAt: new Date().toISOString(),
+      },
+    };
+    expect(getChapterProgress(chapter, state).completed).toBe(false);
+
+    state.chapterProgress[chapter.id]!.materialRead = true;
+    expect(getChapterProgress(chapter, state).completed).toBe(true);
+  });
+
+  it("calculates chapter material, tests, and completion", () => {
+    const state = createEmptyState(course.contentVersion);
+    state.chapterProgress[chapter.id] = {
+      chapterId: chapter.id,
+      materialRead: true,
+      readBlockIds: [],
       lastOpenedAt: new Date().toISOString(),
       test: {
         attemptId: "a1",
@@ -55,7 +98,7 @@ describe("course progress", () => {
     const summary = calculateCourseProgress(course, state);
     expect(summary.completedChapters).toBe(1);
     expect(summary.questionsAnswered).toBeGreaterThan(0);
-    expect(summary.materialBlocksRead).toBeGreaterThan(0);
+    expect(summary.materialChaptersRead).toBe(1);
     expect(summary.dueReview).toBe(0);
   });
 

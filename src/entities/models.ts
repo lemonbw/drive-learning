@@ -14,6 +14,8 @@ export interface SourceRef {
   url: string;
   retrievedAt: string;
   checkedAt: string;
+  /** Date of the consolidated legal text, separate from the date we reviewed it. */
+  editionDate?: string;
   status: "verified" | "needs-review" | "outdated";
   note?: string;
   version: string;

@@ -23,7 +23,11 @@
 }
 
 .figure img {
+  width: auto;
+  height: auto;
   max-width: min(100%, 420px);
+  max-height: 320px;
+  object-fit: contain;
   margin-inline: auto;
 }
 

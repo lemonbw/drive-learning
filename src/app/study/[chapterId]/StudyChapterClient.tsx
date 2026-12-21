@@ -8,39 +8,15 @@ import { useProgress } from "@/app/providers";
 import { course } from "@/content/course";
 import { getChapterProgress } from "@/domain/progress";
 import type { MaterialBlock } from "@/entities/models";
-import { LinkButton } from "@/shared/ui/Button";
+import { Button, LinkButton } from "@/shared/ui/Button";
 import { Badge } from "@/shared/ui/Badge";
 import { Card } from "@/shared/ui/Card";
 import { Notice } from "@/shared/ui/Notice";
-import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { Spinner } from "@/shared/ui/Spinner";
+import { ProgressBar } from "@/shared/ui/ProgressBar";
 import styles from "./study.module.css";
 
-function useBlockRead(chapterId: string, blockId: string) {
-  const { markBlocksRead, hydrated } = useProgress();
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!hydrated || !ref.current) return;
-    const element = ref.current;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          markBlocksRead(chapterId, [blockId]);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "0px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [blockId, chapterId, hydrated, markBlocksRead]);
-
-  return ref;
-}
-
-function BlockView({ block, chapterId }: { block: MaterialBlock; chapterId: string }) {
-  const ref = useBlockRead(chapterId, block.id);
+function BlockView({ block }: { block: MaterialBlock }) {
   const body = (() => {
     switch (block.kind) {
       case "paragraph":
@@ -105,7 +81,7 @@ function BlockView({ block, chapterId }: { block: MaterialBlock; chapterId: stri
   })();
 
   return (
-    <div ref={ref} className={styles.block}>
+    <div className={styles.block}>
       {block.title && <h3>{block.title}</h3>}
       {body}
     </div>
@@ -115,11 +91,31 @@ function BlockView({ block, chapterId }: { block: MaterialBlock; chapterId: stri
 export default function StudyChapterPage() {
   const params = useParams<{ chapterId: string }>();
   const chapterId = params?.chapterId;
-  const { state, hydrated } = useProgress();
+  const { state, hydrated, markMaterialRead } = useProgress();
+  const endMarkedChapter = useRef<string | null>(null);
   const chapter = useMemo(
     () => course.chapters.find((item) => item.id === chapterId),
     [chapterId],
   );
+
+  useEffect(() => {
+    if (!hydrated || !chapter) return;
+    const markAtPageEnd = () => {
+      const root = document.documentElement;
+      const reachedEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 8;
+      if (!reachedEnd || endMarkedChapter.current === chapter.id) return;
+      endMarkedChapter.current = chapter.id;
+      markMaterialRead(chapter.id);
+    };
+
+    markAtPageEnd();
+    window.addEventListener("scroll", markAtPageEnd, { passive: true });
+    window.addEventListener("resize", markAtPageEnd);
+    return () => {
+      window.removeEventListener("scroll", markAtPageEnd);
+      window.removeEventListener("resize", markAtPageEnd);
+    };
+  }, [chapter, hydrated, markMaterialRead]);
 
   if (!chapterId) return <Spinner label="Загрузка главы..." />;
   if (!chapter) {
@@ -134,10 +130,10 @@ export default function StudyChapterPage() {
   }
 
   const info = hydrated && state ? getChapterProgress(chapter, state) : undefined;
+  const markAllMaterialRead = () => markMaterialRead(chapter.id);
   const index = course.chapters.findIndex((item) => item.id === chapter.id);
   const previous = course.chapters[index - 1];
   const next = course.chapters[index + 1];
-  const blockCount = chapter.materials.reduce((sum, material) => sum + material.blocks.length, 0);
 
   return (
     <div className="container-narrow">
@@ -150,10 +146,9 @@ export default function StudyChapterPage() {
         <p className="muted">{chapter.summary}</p>
         {info && (
           <>
-            <ProgressBar value={info.percent} max={100} label="Прогресс главы" showLabel />
             <div className="row small muted">
               <span>
-                Материал: {info.progress?.readBlockIds.length ?? 0}/{blockCount} блоков
+                Глава {chapter.order} из {course.chapters.length}
               </span>
               {info.testScore !== undefined && (
                 <span>
@@ -162,6 +157,39 @@ export default function StudyChapterPage() {
               )}
               {info.completed && <Badge tone="success">Завершено</Badge>}
             </div>
+            <section className={styles.progressPanel} aria-label="Прогресс обучения по главе">
+              <div>
+                <div className={styles.progressRow}>
+                  <strong>Учебный материал</strong>
+                  <span>{info.materialRead ? "изучен" : "не изучен"}</span>
+                </div>
+                <ProgressBar
+                  value={info.materialRead ? 100 : 0}
+                  max={100}
+                  label={`Материал главы ${info.materialRead ? "изучен" : "не изучен"}`}
+                />
+              </div>
+              <div>
+                <div className={styles.progressRow}>
+                  <strong>Общий прогресс главы</strong>
+                  <span>{info.percent}%</span>
+                </div>
+                <ProgressBar value={info.percent} max={100} label="Общий прогресс главы" />
+                <p className="tiny muted">
+                  Материал: {info.materialRead ? "изучен" : "не изучен"}. Тест: {info.testScore !== undefined
+                    ? `${info.testScore}/${info.testTotal} · ${info.testPercent}%`
+                    : `не пройден · 0/${chapter.test.questionIds.length}`}
+                </p>
+                <p className="tiny muted">
+                  В общий прогресс поровну входят изучение материала и продвижение к проходному баллу теста.
+                </p>
+              </div>
+              {!info.materialRead && (
+                <Button variant="secondary" size="sm" onClick={markAllMaterialRead}>
+                  Отметить весь материал прочитанным
+                </Button>
+              )}
+            </section>
           </>
         )}
       </header>
@@ -171,7 +199,7 @@ export default function StudyChapterPage() {
           <Card key={material.id} className={styles.materialCard}>
             <h2>{material.title}</h2>
             {material.blocks.map((block) => (
-              <BlockView key={block.id} block={block} chapterId={chapter.id} />
+              <BlockView key={block.id} block={block} />
             ))}
           </Card>
         ))}
@@ -190,11 +218,6 @@ export default function StudyChapterPage() {
           </LinkButton>
         )}
       </div>
-
-      <Notice title="Как работает прогресс">
-        Блоки отмечаются как прочитанные, когда они появляются в зоне видимости. Тест главы учитывается отдельно.
-        Тренировочные вопросы не заменяют официальный экзамен.
-      </Notice>
     </div>
   );
 }

@@ -24,6 +24,7 @@ const referencedSources = new Set(
     ),
   ]),
 );
+for (const sourceId of examConfig.sourceIds) referencedSources.add(sourceId);
 const missingSources = [...referencedSources].filter((id) => !sourceIds.has(id));
 const duplicateSourceIds = sources.length - new Set(sources.map((source) => source.id)).size;
 

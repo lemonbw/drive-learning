@@ -27,7 +27,10 @@ export default function CatalogPage() {
     return course.chapters
       .map((chapter) => getChapterProgress(chapter, state))
       .filter((item) => {
-        if (filter === "incomplete" && item.completed) return false;
+        const started = item.materialRead || Boolean(item.progress?.test) || Boolean(item.progress?.readBlockIds.length);
+        if (filter === "incomplete") {
+          if (item.completed || !started) return false;
+        }
         if (filter === "completed" && !item.completed) return false;
         if (query.trim()) {
           const q = query.toLowerCase();
@@ -50,8 +53,8 @@ export default function CatalogPage() {
           <Badge>Каталог</Badge>
           <h1>Главы курса</h1>
           <p className="muted">
-            {summary.completedChapters} из {summary.totalChapters} глав завершено. Прогресс = 40% прочитанного
-            материала + 60% результата теста.
+            {summary.completedChapters} из {summary.totalChapters} глав завершено. Прогресс каждой главы учитывает
+            изучение материала и достижение проходного балла по тесту поровну.
           </p>
         </div>
         <div className={styles.controls}>
@@ -111,7 +114,7 @@ export default function CatalogPage() {
                     <p className="muted small">{item.chapter.summary}</p>
                     <ProgressBar value={item.percent} max={100} label="Прогресс главы" />
                     <div className={styles.meta}>
-                      <span>Материал: {item.chapter.materials.reduce((sum, material) => sum + material.blocks.length, 0)} блоков</span>
+                      <span>Материал: {item.materialRead ? "изучен" : "не изучен"}</span>
                       <span>Вопросов: {item.chapter.questions.length}</span>
                       {item.testScore !== undefined && item.testTotal !== undefined && (
                         <span>

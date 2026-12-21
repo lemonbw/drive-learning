@@ -48,6 +48,8 @@ export interface ChapterTestResult {
 
 export interface ChapterProgress {
   chapterId: string;
+  materialRead?: boolean;
+  /** Kept for older exported progress files; course progress now uses materialRead per chapter. */
   readBlockIds: string[];
   lastOpenedAt?: string;
   test?: ChapterTestResult;
