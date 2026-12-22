@@ -1,4 +1,6 @@
 :root {
+  --wide-content-width: min(1120px, calc(100% - 2rem));
+  --narrow-content-width: min(760px, calc(100% - 2rem));
   --bg: #f6f7f9;
   --surface: #ffffff;
   --surface-2: #eef1f5;
@@ -133,12 +135,14 @@ button {
 }
 
 .container {
-  width: min(1120px, 100% - 2rem);
+  width: var(--wide-content-width);
+  min-width: 0;
   margin-inline: auto;
 }
 
 .container-narrow {
-  width: min(760px, 100% - 2rem);
+  width: var(--narrow-content-width);
+  min-width: 0;
   margin-inline: auto;
 }
 
@@ -165,12 +169,21 @@ button {
   flex-wrap: wrap;
 }
 
+.row > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .spread {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+.spread > * {
+  min-width: 0;
 }
 
 .stack {
@@ -186,7 +199,11 @@ button {
 .grid-cards {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+main {
+  min-width: 0;
 }
 
 .divider {
@@ -364,10 +381,14 @@ input[type="checkbox"] {
   border: 0;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
+  :root {
+    --wide-content-width: calc(100% - 2rem);
+    --narrow-content-width: calc(100% - 2rem);
+  }
   .container,
   .container-narrow {
-    width: calc(100% - 1.25rem);
+    width: var(--wide-content-width);
   }
   .section {
     padding: 1rem 0;

@@ -37,22 +37,32 @@ export default function HomePage() {
     <div className={styles.page}>
       <section className={styles.hero}>
         <div>
-          <Badge tone="accent">Офлайн-first · данные только в этом браузере</Badge>
+          <Badge tone="accent" className={styles.heroBadge}>
+            Офлайн-first · данные только в этом браузере
+          </Badge>
           <h1>Подготовка к экзамену категории B</h1>
           <p className={styles.lead}>
             Тренируйтесь по Правилам дорожного движения Казахстана, повторяйте слабые тесты и сдавайте полный экзамен
             из 40 вопросов на 40 минут. Проходной балл — 32.
           </p>
-          <div className="row">
+          <div className={styles.heroActions}>
             {recommended ? (
-              <LinkButton href={`/study/${recommended.chapter.id}`}>Продолжить: {recommended.chapter.title}</LinkButton>
+              <LinkButton className={styles.heroAction} href={`/study/${recommended.chapter.id}`}>
+                Продолжить: {recommended.chapter.title}
+              </LinkButton>
             ) : (
-              <LinkButton href="/catalog">Открыть каталог</LinkButton>
+              <LinkButton className={styles.heroAction} href="/catalog">
+                Открыть каталог
+              </LinkButton>
             )}
-            <LinkButton href="/exam" variant="secondary">
+            <LinkButton className={styles.heroAction} href="/exam" variant="secondary">
               Начать экзамен
             </LinkButton>
-            <LinkButton href="/review" variant="ghost">
+            <LinkButton
+              className={`${styles.heroAction} ${styles.reviewAction}`}
+              href="/review"
+              variant="ghost"
+            >
               Повторение
             </LinkButton>
           </div>

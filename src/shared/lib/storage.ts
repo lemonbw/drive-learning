@@ -86,8 +86,7 @@ async function withDatabase<T>(operation: (database: IDBDatabase) => Promise<T>)
 async function getAll<T>(database: IDBDatabase, storeName: string): Promise<T[]> {
   const transaction = database.transaction(storeName, "readonly");
   const request = transaction.objectStore(storeName).getAll() as IDBRequest<T[]>;
-  const result = await requestToPromise(request);
-  await transactionDone(transaction);
+  const [result] = await Promise.all([requestToPromise(request), transactionDone(transaction)]);
   return result;
 }
 

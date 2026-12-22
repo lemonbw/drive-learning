@@ -1,4 +1,6 @@
 .wrap {
+  width: var(--wide-content-width);
+  margin-inline: auto;
   display: grid;
   gap: 1rem;
   padding-top: 1.5rem;

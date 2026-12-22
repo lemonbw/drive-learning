@@ -1,5 +1,5 @@
 .page {
-  width: min(1120px, 100% - 2rem);
+  width: var(--wide-content-width);
   margin-inline: auto;
   display: grid;
   gap: 1rem;
@@ -57,9 +57,6 @@
 }
 
 @media (max-width: 760px) {
-  .page {
-    width: calc(100% - 1.25rem);
-  }
   .meta {
     grid-template-columns: 1fr;
   }

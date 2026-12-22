@@ -10,11 +10,11 @@ import { Button, LinkButton } from "@/shared/ui/Button";
 import styles from "./app-shell.module.css";
 
 const nav = [
-  { href: "/", label: "Главная" },
-  { href: "/catalog", label: "Каталог" },
-  { href: "/review", label: "Повторение" },
-  { href: "/exam", label: "Экзамен" },
-  { href: "/statistics", label: "Статистика" },
+  { href: "/", label: "Главная", mobileLabel: "Главная" },
+  { href: "/catalog", label: "Каталог", mobileLabel: "Каталог" },
+  { href: "/review", label: "Повторение", mobileLabel: "Повтор." },
+  { href: "/exam", label: "Экзамен", mobileLabel: "Экзамен" },
+  { href: "/statistics", label: "Статистика", mobileLabel: "Стат." },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -54,7 +54,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link href="/mistakes">Мои ошибки</Link>
           </nav>
           <div className={styles.headerActions}>
-            {hydrated && due > 0 ? <span className="badge badge-accent">К повторению: {due}</span> : null}
+            {hydrated && due > 0 ? (
+              <span className={`badge badge-accent ${styles.dueBadge}`}>К повторению: {due}</span>
+            ) : null}
             <Button
               variant="ghost"
               size="sm"
@@ -85,9 +87,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             key={item.href}
             href={item.href}
+            aria-label={item.label}
             className={pathname === item.href || pathname.startsWith(`${item.href}/`) ? styles.activeMobile : undefined}
           >
-            {item.label}
+            {item.mobileLabel}
           </Link>
         ))}
       </nav>

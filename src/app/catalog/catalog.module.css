@@ -1,5 +1,5 @@
 .page {
-  width: min(1120px, 100% - 2rem);
+  width: var(--wide-content-width);
   margin-inline: auto;
   padding-top: 1.5rem;
   display: grid;
@@ -45,7 +45,7 @@
 
 .chapterGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1rem;
 }
 
@@ -97,7 +97,4 @@
 }
 
 @media (max-width: 760px) {
-  .page {
-    width: calc(100% - 1.25rem);
-  }
 }

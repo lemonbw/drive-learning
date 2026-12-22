@@ -1,4 +1,5 @@
 .app {
+  min-width: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -13,7 +14,8 @@
 }
 
 .headerInner {
-  width: min(1120px, 100% - 2rem);
+  width: var(--wide-content-width);
+  min-width: 0;
   margin-inline: auto;
   min-height: 64px;
   display: flex;
@@ -25,6 +27,7 @@
 
 .brand {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 0.65rem;
   color: var(--text);
@@ -80,6 +83,7 @@
 
 .headerActions {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 0.4rem;
 }
@@ -96,7 +100,8 @@
 }
 
 .footerInner {
-  width: min(1120px, 100% - 2rem);
+  width: var(--wide-content-width);
+  min-width: 0;
   margin-inline: auto;
   display: flex;
   justify-content: space-between;
@@ -120,27 +125,66 @@
   }
   .mobileNav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     position: fixed;
     inset-inline: 0;
     bottom: 0;
     z-index: 30;
     background: var(--surface);
     border-top: 1px solid var(--border);
-    padding: 0.35rem;
-    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+    padding: 0.35rem max(0.35rem, env(safe-area-inset-right)) calc(0.35rem + env(safe-area-inset-bottom)) max(0.35rem, env(safe-area-inset-left));
   }
   .mobileNav a {
     display: grid;
+    min-width: 0;
     place-items: center;
     text-align: center;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     padding: 0.5rem 0.2rem;
+    white-space: nowrap;
   }
   .footer {
     padding-bottom: 6rem;
   }
+}
+
+@media (max-width: 600px) {
   .headerInner {
-    width: calc(100% - 1.25rem);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+  }
+
+  .brand > span {
+    min-width: 0;
+  }
+
+  .brandSub,
+  .dueBadge {
+    display: none;
+  }
+
+  .logoImg {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .headerActions {
+    flex: 0 0 auto;
+    gap: 0.25rem;
+  }
+
+  .headerActions > * {
+    min-height: 34px;
+    padding-inline: 0.45rem;
+    font-size: 0.78rem;
   }
 }

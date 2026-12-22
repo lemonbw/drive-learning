@@ -6,8 +6,9 @@ type Tone = "neutral" | "success" | "danger" | "warning" | "accent";
 interface BadgeProps {
   tone?: Tone;
   children: ReactNode;
+  className?: string;
 }
 
-export function Badge({ tone = "neutral", children }: BadgeProps) {
-  return <span className={[styles.badge, styles[tone]].filter(Boolean).join(" ")}>{children}</span>;
+export function Badge({ tone = "neutral", children, className }: BadgeProps) {
+  return <span className={[styles.badge, styles[tone], className].filter(Boolean).join(" ")}>{children}</span>;
 }

@@ -1,5 +1,7 @@
 .button {
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
@@ -9,6 +11,8 @@
   border-radius: 9px;
   font-weight: 650;
   line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
   text-decoration: none;
   transition: filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -159,6 +163,7 @@
 }
 
 .card {
+  min-width: 0;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 14px;
