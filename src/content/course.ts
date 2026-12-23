@@ -6,10 +6,37 @@ import { expandedMaterials, scenarioQuestions } from "./expansion";
 import { CONTENT_VERSION } from "@/shared/config/content";
 
 const baseChapters = [...coreChapters, ...roadChapters, ...specialChapters];
+const chapterTestIllustrations: Record<string, { src: string; alt: string }> = {
+  "ch-01": { src: "/content/scenarios/urban-street.svg", alt: "Схема городской улицы с автомобилем, проезжей частью и дорожными объектами" },
+  "ch-02": { src: "/content/scenarios/vehicle-condition.svg", alt: "Схематичный автомобиль и детали, которые водитель проверяет перед поездкой" },
+  "ch-05": { src: "/content/scenarios/signal-situation.svg", alt: "Автомобиль подъезжает к перекрёстку со светофором" },
+  "ch-08": { src: "/content/scenarios/lane-situation.svg", alt: "Два автомобиля движутся по полосам дороги с линией разметки" },
+  "ch-09": { src: "/content/scenarios/lane-situation.svg", alt: "Два автомобиля движутся по полосам дороги с линией разметки" },
+  "ch-10": { src: "/content/scenarios/weather-situation.svg", alt: "Автомобиль движется по мокрой дороге при ограниченной видимости" },
+  "ch-11": { src: "/content/scenarios/overtake-situation.svg", alt: "Автомобиль приближается к участку дороги с ограниченной видимостью и встречным движением" },
+  "ch-12": { src: "/content/scenarios/parking-situation.svg", alt: "Автомобиль у края проезжей части рядом с запрещающим остановку знаком" },
+  "ch-13": { src: "/content/scenarios/equal-intersection.svg", alt: "Два автомобиля подъезжают с разных направлений к равнозначному перекрёстку" },
+  "ch-14": { src: "/content/scenarios/pedestrian-crossing.svg", alt: "Автомобиль приближается к нерегулируемому пешеходному переходу, пешеход пересекает дорогу" },
+  "ch-18": { src: "/content/scenarios/bus-stop.svg", alt: "Автобус отъезжает от обозначенной остановки, рядом движется легковой автомобиль" },
+  "ch-22": { src: "/content/scenarios/passenger-safety.svg", alt: "В салоне автомобиля пассажир пристёгнут ремнём безопасности" },
+  "ch-tech": { src: "/content/scenarios/vehicle-condition.svg", alt: "Схематичный автомобиль и детали, которые водитель проверяет перед поездкой" },
+};
 const chapters = baseChapters.map((chapter) => {
   const addedQuestions = scenarioQuestions.filter((item) => item.chapterId === chapter.id);
   const addedMaterials = expandedMaterials.filter((item) => item.chapterId === chapter.id);
-  if (addedQuestions.length === 0 && addedMaterials.length === 0) return chapter;
+  const illustration = chapterTestIllustrations[chapter.id];
+  const illustratedQuestions = illustration
+    ? chapter.questions.map((item) => item.image ? item : {
+        ...item,
+        image: {
+          ...illustration,
+          source: "Авторская учебная схема; иллюстрация дорожного контекста вопроса",
+          width: 640,
+          height: 420,
+        },
+      })
+    : chapter.questions;
+  if (addedQuestions.length === 0 && addedMaterials.length === 0 && illustratedQuestions === chapter.questions) return chapter;
 
   const oldTestCount = chapter.test.questionIds.length;
   const newTestCount = oldTestCount + addedQuestions.length;
@@ -17,7 +44,7 @@ const chapters = baseChapters.map((chapter) => {
   return {
     ...chapter,
     materials: [...chapter.materials, ...addedMaterials],
-    questions: [...chapter.questions, ...addedQuestions],
+    questions: [...illustratedQuestions, ...addedQuestions],
     test: {
       ...chapter.test,
       questionIds: [...chapter.test.questionIds, ...addedQuestions.map((item) => item.id)],
